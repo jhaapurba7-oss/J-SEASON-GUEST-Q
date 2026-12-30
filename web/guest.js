@@ -231,7 +231,9 @@ const WHY = { OFFLINE: 'The restaurant cannot receive orders right now.', TOO_MA
   LOCATION_REQUIRED: 'Enter your room or table number.', BAD_ROOM: 'This QR code is not valid. Please call reception.',
   CHANGED: 'The menu or a price just changed. Check your order and place it again.', BAD_QTY: 'You can order up to 20 of each item.', EMPTY: 'Add an item first.' };
 const picked = () => Object.keys(cart).filter(id => cart[id] > 0 && cartSnapshot[id]).map(id => cartSnapshot[id]);
-function total() { return CART_SNAPSHOT.total(cart, cartSnapshot); }
+function subtotal() { return CART_SNAPSHOT.total(cart, cartSnapshot); }
+function serviceCharge() { return Math.round(subtotal() * Number(menu?.service_percent || 0) / 100); }
+function total() { return subtotal() + serviceCharge(); }
 function cartChanges() { return CART_SNAPSHOT.changes(cart, cartSnapshot, menu.items); }
 function drawCategories() {
   const categories=['All',...(favs.length?[FAV]:[]),...new Set(menu.items.map(i=>i.category).filter(Boolean))];
@@ -288,6 +290,8 @@ function draw() {
   $('bar').hidden=!!sent||!n;$('bar').textContent=`${T('View order')} (${n})  ${rs(total())}`;
   $('sum').innerHTML=picked().map(i=>`<div class="row"><div>${cart[i.id]} × ${esc(i.name)}<br><small>${rs(i.price)} each</small></div><span>${rs(cart[i.id]*i.price)}</span><span class="step"><button type="button" class="alt" data-id="${i.id}" data-d="-1" aria-label="Remove one ${esc(i.name)}" ${pending?'disabled':''}>−</button><button type="button" data-id="${i.id}" data-d="1" aria-label="Add ${esc(i.name)}" ${pending?'disabled':''}>+</button></span></div>`).join('')+
     changes.map(c=>c.type==='changed'?`<div class="msg">${esc(c.old.name)} price or name changed in the live menu. Your cart keeps the previous price until you approve the update. Current price: ${rs(c.current.price)}. <button type="button" class="alt" data-accept-price="${esc(c.id)}">Accept updated price</button></div>`:`<div class="msg">${esc(c.old?.name||'An item')} is no longer available. It remains in your cart but cannot be ordered. <button type="button" class="alt" data-remove-unavailable="${esc(c.id)}">Remove item</button></div>`).join('')+
+    `<div class="row"><span>Menu prices (VAT included)</span><span>${rs(subtotal())}</span></div>`+
+    (Number(menu?.service_percent || 0) > 0 ? `<div class="row"><span>Service charge (${Number(menu.service_percent)}%)</span><span>${rs(serviceCharge())}</span></div>` : '')+
     `<div class="row"><b>Final total</b><b id="amount">${rs(total())}</b></div>`;
   bumped=null;roll(n);
 }
