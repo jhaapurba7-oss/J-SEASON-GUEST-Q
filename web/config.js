@@ -1,4 +1,4 @@
-// Independent JSeason Guest Ordering browser configuration.
+// The Han Hotel guest ordering browser configuration.
 // Only the browser publishable key belongs here; never expose privileged keys.
 window.CONFIG = {
   publicUrl: "https://the-han-guest-ordering.vercel.app/",
