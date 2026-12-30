@@ -191,7 +191,7 @@ test('Windows replacement install keeps the receiver origin stable and refuses a
 
 
 test('RPC permission migration keeps anon guest/receiver access and removes PUBLIC/authenticated grants', () => {
-  const migration = fs.readFileSync('supabase/migrations/20261228100944_restrict_rpc_execution_to_anon.sql', 'utf8').toLowerCase();
+  const migration = fs.readFileSync('supabase/migrations-reference/20261228100944_restrict_rpc_execution_to_anon.sql', 'utf8').toLowerCase();
   const signatures = [
     'add_rooms(text[], text)', 'answer_order(uuid, text, text, text)', 'cancel_order(uuid, uuid)',
     'clear_menu(text)', 'get_menu(uuid)', 'get_order(uuid, uuid)', 'import_menu(jsonb, boolean, text)',
@@ -209,7 +209,7 @@ test('RPC permission migration keeps anon guest/receiver access and removes PUBL
 
 
 test('receiver settings migration is additive and receiver-key protected', () => {
-  const migration = fs.readFileSync('supabase/migrations/20261228082249_receiver_settings_controls.sql', 'utf8').toLowerCase();
+  const migration = fs.readFileSync('supabase/migrations-reference/20261228082249_receiver_settings_controls.sql', 'utf8').toLowerCase();
   assert.match(migration, /add column if not exists late_threshold_minutes/);
   assert.match(migration, /perform public\.verify_receiver\(p_device_key\)/);
   assert.match(migration, /grant execute on function public\.receiver_settings\(text\) to anon/);
@@ -245,7 +245,7 @@ test('receiver settings controls are loaded and use existing receiver RPCs', () 
 
 
 test('order RPC rejects new orders while ordering is paused and keeps idempotent retries safe', () => {
-  const migration = fs.readFileSync('supabase/migrations/20261228082956_pause_order_rpc.sql', 'utf8');
+  const migration = fs.readFileSync('supabase/migrations-reference/20261228082956_pause_order_rpc.sql', 'utf8');
   assert.match(migration, /accepting_orders from public\.settings/);
   assert.match(migration, /"code":"PAUSED"/);
   assert.ok(migration.indexOf('where client_ref = p_client_ref') < migration.indexOf('code":"PAUSED"'),
@@ -276,7 +276,7 @@ test('staff KDS does not redraw unchanged tickets during background refresh', ()
 });
 
 test('Realtime change-signal migration exposes only non-sensitive change metadata', () => {
-  const migration = fs.readFileSync('supabase/migrations/20261228120000_realtime_change_signal.sql', 'utf8').toLowerCase();
+  const migration = fs.readFileSync('supabase/migrations-reference/20261228120000_realtime_change_signal.sql', 'utf8').toLowerCase();
   assert.ok(migration.includes('create table if not exists public.app_change_events'));
   assert.ok(migration.includes('alter publication supabase_realtime add table public.app_change_events'));
   assert.ok(migration.includes('grant select on table public.app_change_events to anon'));
@@ -421,7 +421,7 @@ test('receiver reconnect backoff is bounded, monotonic and recovers quickly', ()
 test('receiver reconnect policy is included in offline app cache and release validation', () => {
   const sw = fs.readFileSync('web/sw.js', 'utf8');
   const html = fs.readFileSync('web/staff.html', 'utf8');
-  const workflow = fs.readFileSync('.github/workflows/qrelia-basic-phase-package.yml', 'utf8');
+  const workflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
   assert.match(sw, /reconnect-policy\.js/);
   assert.match(sw, /qr-order-v22-service/);
   assert.ok(html.indexOf('reconnect-policy.js') < html.indexOf('staff.js'));
