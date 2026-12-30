@@ -1,0 +1,23 @@
+name: JSeason Guest Ordering CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser JavaScript syntax
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find web -maxdepth 1 -type f -name '*.js' -print0)
+          node --check tests/core.test.js
+      - name: Run regression tests
+        run: node --test tests/core.test.js
