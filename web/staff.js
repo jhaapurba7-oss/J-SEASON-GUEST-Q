@@ -254,6 +254,10 @@ $('login').onsubmit = async e => {
   if (!receiverKey) {
     try {
       receiverKey = await rpc('pair_receiver', { p_code: candidate });
+      if (typeof receiverKey !== 'string' || receiverKey.length < 40) {
+        receiverKey = '';
+        return say('Pairing code was not accepted, has expired, or pairing is temporarily locked. Contact the administrator.');
+      }
       localStorage.setItem('restroorder.receiverKey', receiverKey);
       $('receiver-key').value = '';
     }
