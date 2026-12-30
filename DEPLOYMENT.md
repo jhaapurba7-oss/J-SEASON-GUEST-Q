@@ -1,4 +1,4 @@
-# JSeason Guest Ordering — deployment and release runbook
+# The Han Hotel Guest Ordering — deployment and release runbook
 
 ## Architecture
 - Static guest and receiver web app: `web/`, served by Vercel from the repository root with `vercel.json` output directory `web`.
@@ -8,7 +8,7 @@
 
 ## Release guardrails
 1. Keep `settings.accepting_orders=false` until the receiver is paired, a controlled test is passed, and the restaurant confirms pricing and tax policy.
-2. Never deploy tenant-specific menu seeds, hotel addresses, or The Han pricing migrations into JSeason.
+2. The current production tenant is The Han Hotel. Both menu source sets are retained together; do not re-run legacy menu replacement migrations.
 3. Never expose a Supabase service-role key in browser files or GitHub.
 4. Historical SQL is under `supabase/migrations-reference/`; do not move it into `supabase/migrations/` or run it with `supabase db push` until the live migration ledger is reconciled.
 5. Production guest access must be public. Vercel SSO protection should apply to Preview only; staff actions remain protected by receiver pairing and server-side receiver-key checks.
