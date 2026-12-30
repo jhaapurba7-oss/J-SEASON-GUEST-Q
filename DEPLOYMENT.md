@@ -6,6 +6,14 @@
 - Guest URL: `https://the-han-guest-ordering.vercel.app/?t=00000000-0000-4000-8000-000000000001`
 - Receiver URL: `https://the-han-guest-ordering.vercel.app/staff.html`
 
+## Receiver availability and Windows sleep
+- The hosted application and Supabase are not hosted on the restaurant PC. Vercel serves the pages and Supabase stores application data.
+- The Windows launcher is an optional local static-file server for the receiver page. It is not the production backend and must not be treated as a 24/7 cloud server.
+- A sleeping, hibernating, shut-down, or disconnected receiver PC cannot keep its browser session, live order board, audio alerts, or locally attached printer active. No batch file can override Windows sleep or keep a local browser working while the PC is asleep.
+- If the receiver PC must sleep, use the hosted receiver URL from another awake, authorized device. When the original PC wakes, reopen/reload the hosted receiver and confirm its connection status before processing orders.
+- If the restaurant needs orders to be actively monitored and printed while that PC sleeps, use a separate always-on, awake receiver/kitchen device or a properly configured server-side notification/printing integration. Do not assume a sleeping PC can print.
+- When using the local launcher, keep the PC awake and plugged in; its launcher disables automatic sleep/hibernation timeouts on AC. The screen may turn off and Windows may be locked.
+
 ## Release guardrails
 1. Keep `settings.accepting_orders=false` until the receiver is paired, a controlled test is passed, and the restaurant confirms pricing and tax policy.
 2. The current production tenant is The Han Hotel. Both menu source sets are retained together; do not re-run legacy menu replacement migrations.
@@ -22,4 +30,4 @@
 - Confirm pause/resume works. Keep ordering paused until all checks pass.
 
 ## Current baseline
-The Supabase project is healthy. The database currently reports 117 menu records (112 listed), 27 active rooms, 0 orders, 0 active receiver devices, and `accepting_orders=false`. The browser publishable key and URL in `web/config.js` target this independent project. These facts do not constitute end-to-end acceptance.
+The Supabase project is healthy. The database baseline previously reported 117 menu records (112 listed), 27 active rooms, no persisted test orders, and `accepting_orders=false`. These facts do not constitute end-to-end acceptance.
