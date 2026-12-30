@@ -281,7 +281,7 @@ $('showqr').onclick = () => {
   view($('qr').hidden ? 'qr' : 'orders');
   const base = window.CONFIG.publicUrl || new URL('./', location.href).href;
   const q = qrcode(0, 'Q'); q.addData(base + 'index.html?t=00000000-0000-4000-8000-000000000001'); q.make();
-  $('codes').innerHTML = `<div class="qr"><strong class="qr-brand">JSeason</strong><h2>Universal Guest QR — All Locations</h2>${q.createSvgTag({ cellSize: 5, margin: 18, scalable: true })}<b>Scan to view menu and order</b><p>Guest enters room number or current area after scanning.</p></div>`;
+  $('codes').innerHTML = `<div class="qr"><img alt="The Han Hotel" src="https://www.thehanhotel.com/wp-content/uploads/2026/08/hanlogo.png" style="display:block;max-width:150px;max-height:55px;object-fit:contain;margin:0 auto 8px" onerror="this.remove()"><strong class="qr-brand">The Han Hotel</strong><h2>Universal Guest QR — All Locations</h2>${q.createSvgTag({ cellSize: 5, margin: 18, scalable: true })}<b>Scan to view menu and order</b><p>Guest enters room number or current area after scanning.</p></div>`;
 };
 $('print').onclick = () => print();
 $('testsound').onclick = () => { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume().catch(() => {}); beep('test'); setTimeout(() => beep('late', true), 1200); setTimeout(() => beep('cancel', true), 2400); };
